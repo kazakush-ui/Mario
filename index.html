@@ -147,36 +147,35 @@
 
 <script>
 (function() {
-  const canvas = document.getElementById('game');
-  const ctx = canvas.getContext('2d');
-  const overlay = document.getElementById('overlay');
-  const overlayTitle = document.getElementById('overlay-title');
-  const overlayDesc = document.getElementById('overlay-desc');
-  const startBtn = document.getElementById('start-btn');
-  const scoreEl = document.getElementById('score');
-  const coinsEl = document.getElementById('coins');
-  const timeEl = document.getElementById('time');
+  var canvas = document.getElementById('game');
+  var ctx = canvas.getContext('2d');
+  var overlay = document.getElementById('overlay');
+  var overlayTitle = document.getElementById('overlay-title');
+  var overlayDesc = document.getElementById('overlay-desc');
+  var startBtn = document.getElementById('start-btn');
+  var scoreEl = document.getElementById('score');
+  var coinsEl = document.getElementById('coins');
+  var timeEl = document.getElementById('time');
 
-  let audioCtx = null;
-  let bgmTimer = null;
-  let noteIndex = 0;
+  var audioCtx = null;
+  var bgmTimer = null;
+  var noteIndex = 0;
 
-  const melody = [
-    [330, 150], [659, 150], [0, 150], [659, 150],
-    [523, 150], [659, 150], [0, 150],
-    [0, 300], [392, 300], [0, 300],
-    [0, 150], [392, 225], [0, 150],
-    [0, 150], [440, 150], [0, 75],
-    [0, 75], [466, 150], [440, 150],
-    [659, 200], [784, 200], [880, 150],
-    [698, 150], [784, 150], [0, 75],
-    [0, 75], [523, 150], [587, 150],
-    [0, 150]
+  var melody = [, [659, 150], [0, 150], [659, 150],
+, [659, 150], [0, 150],
+, [0, 300], [392, 300], [0, 300],
+, [0, 150], [392, 225], [0, 150],
+, [0, 150], [440, 150], [0, 75],
+, [0, 75], [466, 150], [440, 150],
+, [659, 200], [784, 200], [880, 150],
+, [784, 150], [0, 75],
+, [0, 75], [523, 150], [587, 150],
+, [0, 150]
   ];
 
   function initAudio() {
     if (!audioCtx) {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      var AudioContext = window.AudioContext || window.webkitAudioContext;
       audioCtx = new AudioContext();
     }
     if (audioCtx.state === 'suspended') {
@@ -184,10 +183,12 @@
     }
   }
 
-  function playTone(freq, duration, type = 'square', vol = 0.08) {
+  function playTone(freq, duration, type, vol) {
     if (!audioCtx || freq <= 0) return;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
+    type = type || 'square';
+    vol = vol || 0.08;
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
     gain.gain.setValueAtTime(vol, audioCtx.currentTime);
@@ -203,7 +204,7 @@
     noteIndex = 0;
     function nextNote() {
       if (!gameRunning) return;
-      const item = melody[noteIndex];
+      var item = melody[noteIndex];
       playTone(item[0], item[1] * 0.9, 'square', 0.06);
       noteIndex = (noteIndex + 1) % melody.length;
       bgmTimer = setTimeout(nextNote, item[1]);
@@ -220,8 +221,8 @@
 
   function sfxJump() {
     if (!audioCtx) return;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
     osc.type = 'square';
     osc.frequency.setValueAtTime(180, audioCtx.currentTime);
     osc.frequency.exponentialRampToValueAtTime(520, audioCtx.currentTime + 0.18);
@@ -244,13 +245,15 @@
 
   function sfxGameOver() {
     stopMusic();
-    const notes = [330, 294, 262, 294, 247, 220];
-    notes.forEach(function(n, i) {
-      setTimeout(function() { playTone(n, 160, 'square', 0.09); }, i * 170);
-    });
+    var notes =;
+    for (var i = 0; i < notes.length; i++) {
+      (function(note, idx) {
+        setTimeout(function() { playTone(note, 160, 'square', 0.09); }, idx * 170);
+      })(notes[i], i);
+    }
   }
 
-  const keys = { left: false, right: false, jump: false };
+  var keys = { left: false, right: false, jump: false };
 
   window.addEventListener('keydown', function(e) {
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
@@ -268,13 +271,13 @@
   });
 
   function bindTouchBtn(id, keyName) {
-    const el = document.getElementById(id);
-    const press = function(e) {
+    var el = document.getElementById(id);
+    var press = function(e) {
       e.preventDefault();
       keys[keyName] = true;
       el.classList.add('active');
     };
-    const release = function(e) {
+    var release = function(e) {
       e.preventDefault();
       keys[keyName] = false;
       el.classList.remove('active');
@@ -291,20 +294,20 @@
   bindTouchBtn('btn-right', 'right');
   bindTouchBtn('btn-jump', 'jump');
 
-  let gameRunning = false;
-  let score = 0;
-  let coins = 0;
-  let timeLeft = 300;
-  let lastSecond = 0;
-  let cameraX = 0;
-  const gravity = 0.65;
+  var gameRunning = false;
+  var score = 0;
+  var coins = 0;
+  var timeLeft = 300;
+  var lastSecond = 0;
+  var cameraX = 0;
+  var gravity = 0.65;
 
-  let player = {};
-  let platforms = [];
-  let blocks = [];
-  let enemies = [];
-  let coinItems = [];
-  let flag = {};
+  var player = {};
+  var platforms = [];
+  var blocks = [];
+  var enemies = [];
+  var coinItems = [];
+  var flag = {};
 
   function resetLevel() {
     score = 0;
@@ -352,3 +355,4 @@
     ];
 
     enemies = [
+      { x: 520, y: 358, w: 32, h: 32, vx: -1.5, alive: true },
