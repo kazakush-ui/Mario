@@ -157,22 +157,21 @@
   const coinsEl = document.getElementById('coins');
   const timeEl = document.getElementById('time');
 
-  // --- 8-БИТНЫЙ ЗВУК И МУЗЫКА (Web Audio API) ---
   let audioCtx = null;
   let bgmTimer = null;
   let noteIndex = 0;
 
-  // Главная тема (частота в Гц, длительность в мс)
-  const melody = [, [659, 150], [0, 150], [659, 150],
-, [523, 150], [659, 150], [0, 150],
-, [0, 300], [392, 300], [0, 300],
-, [0, 150], [392, 225], [0, 150],
-, [0, 150], [440, 150], [0, 75],
-, [0, 75], [466, 150], [440, 150],
-, [659, 200], [784, 200], [880, 150],
-, [698, 150], [784, 150], [0, 75],
-, [0, 75], [523, 150], [587, 150],
-, [0, 150]
+  const melody = [
+    [330, 150], [659, 150], [0, 150], [659, 150],
+    [523, 150], [659, 150], [0, 150],
+    [0, 300], [392, 300], [0, 300],
+    [0, 150], [392, 225], [0, 150],
+    [0, 150], [440, 150], [0, 75],
+    [0, 75], [466, 150], [440, 150],
+    [659, 200], [784, 200], [880, 150],
+    [698, 150], [784, 150], [0, 75],
+    [0, 75], [523, 150], [587, 150],
+    [0, 150]
   ];
 
   function initAudio() {
@@ -204,10 +203,10 @@
     noteIndex = 0;
     function nextNote() {
       if (!gameRunning) return;
-      const [freq, dur] = melody[noteIndex];
-      playTone(freq, dur * 0.9, 'square', 0.06);
+      const item = melody[noteIndex];
+      playTone(item[0], item[1] * 0.9, 'square', 0.06);
       noteIndex = (noteIndex + 1) % melody.length;
-      bgmTimer = setTimeout(nextNote, dur);
+      bgmTimer = setTimeout(nextNote, item[1]);
     }
     nextNote();
   }
@@ -236,7 +235,7 @@
 
   function sfxCoin() {
     playTone(988, 70, 'square', 0.09);
-    setTimeout(() => playTone(1319, 180, 'square', 0.09), 70);
+    setTimeout(function() { playTone(1319, 180, 'square', 0.09); }, 70);
   }
 
   function sfxStomp() {
@@ -245,16 +244,15 @@
 
   function sfxGameOver() {
     stopMusic();
-    const notes =;
-    notes.forEach((n, i) => {
-      setTimeout(() => playTone(n, 160, 'square', 0.09), i * 170);
+    const notes = [330, 294, 262, 294, 247, 220];
+    notes.forEach(function(n, i) {
+      setTimeout(function() { playTone(n, 160, 'square', 0.09); }, i * 170);
     });
   }
 
-  // --- УПРАВЛЕНИЕ ---
   const keys = { left: false, right: false, jump: false };
 
-  window.addEventListener('keydown', (e) => {
+  window.addEventListener('keydown', function(e) {
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
     if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
     if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
@@ -263,7 +261,7 @@
     }
   });
 
-  window.addEventListener('keyup', (e) => {
+  window.addEventListener('keyup', function(e) {
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
     if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
     if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') keys.jump = false;
@@ -271,12 +269,12 @@
 
   function bindTouchBtn(id, keyName) {
     const el = document.getElementById(id);
-    const press = (e) => {
+    const press = function(e) {
       e.preventDefault();
       keys[keyName] = true;
       el.classList.add('active');
     };
-    const release = (e) => {
+    const release = function(e) {
       e.preventDefault();
       keys[keyName] = false;
       el.classList.remove('active');
@@ -293,7 +291,6 @@
   bindTouchBtn('btn-right', 'right');
   bindTouchBtn('btn-jump', 'jump');
 
-  // --- ИГРОВАЯ ЛОГИКА ---
   let gameRunning = false;
   let score = 0;
   let coins = 0;
@@ -322,7 +319,6 @@
       onGround: false, facing: 1
     };
 
-    // Земля и трубы
     platforms = [
       { x: 0, y: 390, w: 900, h: 60, type: 'ground' },
       { x: 1020, y: 390, w: 850, h: 60, type: 'ground' },
@@ -333,7 +329,6 @@
       { x: 2250, y: 310, w: 50, h: 80, type: 'pipe' }
     ];
 
-    // Кирпичи и блоки с вопросом
     blocks = [
       { x: 240, y: 260, w: 36, h: 36, type: 'question', used: false },
       { x: 480, y: 250, w: 36, h: 36, type: 'brick', used: false },
@@ -346,10 +341,14 @@
       { x: 2450, y: 250, w: 36, h: 36, type: 'question', used: false }
     ];
 
-    // Монетки в воздухе
     coinItems = [
       { x: 250, y: 215, collected: false },
       { x: 750, y: 340, collected: false },
       { x: 790, y: 340, collected: false },
       { x: 1250, y: 340, collected: false },
       { x: 1680, y: 340, collected: false },
+      { x: 2100, y: 340, collected: false },
+      { x: 2140, y: 340, collected: false }
+    ];
+
+    enemies = [
